@@ -1,0 +1,5 @@
+threshold,foreground_%,sharpness,ocr_conf,ocr_words
+adaptive_gaussian,5.19,4094.25,,0.0
+adaptive_mean,6.06,3723.44,,0.0
+global,15.43,3939.69,,0.0
+otsu,6.02,3516.57,,0.0
