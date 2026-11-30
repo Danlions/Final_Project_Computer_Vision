@@ -1,0 +1,21 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+.pytest_cache/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/*
+!.vscode/settings.json
+!.vscode/launch.json
+!.vscode/extensions.json
+
+# Data sintetis (bisa dibuat ulang dengan src/make_synthetic.py)
+dataset/synthetic/
+results/synthetic/
+
+# File besar: gunakan Git LFS atau tautan (GitHub menolak file > 100 MB)
+# demo/*.mp4

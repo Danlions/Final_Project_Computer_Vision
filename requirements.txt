@@ -1,0 +1,7 @@
+opencv-python>=4.8
+numpy>=1.24
+matplotlib>=3.7
+pandas>=2.0
+pytest>=7.0
+# Opsional (metrik keterbacaan via OCR di experiments.py; perlu Tesseract terpasang di OS):
+# pytesseract>=0.3
