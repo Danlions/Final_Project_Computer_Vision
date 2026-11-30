@@ -1,0 +1,13 @@
+scenario,blur,ksize,detection_rate_%,success_rate_%,mean_corner_error_px,mean_runtime_ms
+bersih,gaussian,3,100.0,100.0,14.85,388.75
+bersih,gaussian,5,100.0,100.0,14.13,392.03
+bersih,gaussian,9,100.0,96.67,49.44,351.13
+bersih,median,3,100.0,100.0,14.26,432.06
+bersih,median,5,100.0,100.0,12.58,383.8
+bersih,median,9,100.0,100.0,11.62,743.08
+salt_pepper_2%,gaussian,3,100.0,96.67,49.08,312.66
+salt_pepper_2%,gaussian,5,100.0,100.0,14.07,397.29
+salt_pepper_2%,gaussian,9,100.0,96.67,47.68,359.89
+salt_pepper_2%,median,3,100.0,96.67,45.85,362.79
+salt_pepper_2%,median,5,100.0,100.0,12.57,284.14
+salt_pepper_2%,median,9,100.0,100.0,11.25,372.25

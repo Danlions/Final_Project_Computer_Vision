@@ -13,8 +13,8 @@ def _odd(k):
     return k if k % 2 == 1 else k + 1
 
 
-def denoise(gray, method="gaussian", ksize=5):
-    """Filtering: Gaussian vs Median (eksperimen wajib), plus bilateral/none sebagai pembanding."""
+def denoise(gray, method="median", ksize=5):
+    """Filtering: Median (default hasil tuning) vs Gaussian, plus bilateral/none sebagai pembanding."""
     k = max(3, _odd(ksize))
     if method == "gaussian":
         return cv2.GaussianBlur(gray, (k, k), 0)
@@ -27,9 +27,14 @@ def denoise(gray, method="gaussian", ksize=5):
     raise ValueError(f"blur tidak dikenal: {method} (pilih salah satu dari {BLUR_METHODS})")
 
 
-def preprocess(img, method="gaussian", ksize=5, clahe=False):
-    """BGR -> grayscale -> (opsional CLAHE) -> filtering."""
+def preprocess(img, method="median", ksize=5, clahe=False, clip_limit=1.0,
+               tile_grid_size=(8, 8), auto_clahe_thresh=70.0):
+    """BGR -> grayscale -> (opsional CLAHE sebelum denoise) -> filtering.
+
+    clahe: False | True | "auto" (hanya aktif bila rata-rata intensitas < auto_clahe_thresh).
+    """
     gray = to_gray(img)
-    if clahe:
-        gray = cv2.createCLAHE(clipLimit=2.0, tileGridSize=(8, 8)).apply(gray)
+    apply_clahe = (gray.mean() < auto_clahe_thresh) if clahe == "auto" else bool(clahe)
+    if apply_clahe:
+        gray = cv2.createCLAHE(clipLimit=clip_limit, tileGridSize=tile_grid_size).apply(gray)
     return denoise(gray, method, ksize)

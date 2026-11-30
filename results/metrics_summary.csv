@@ -1,0 +1,5 @@
+,n_images,detection_rate_%,success_rate_%,mean_corner_error_px,mean_corner_error_%diag,median_corner_error_px,mean_runtime_ms
+ALL,30.0,100.0,100.0,12.58,0.27,12.32,349.09
+lowlight,10.0,100.0,100.0,11.83,0.26,11.04,442.92
+normal,10.0,100.0,100.0,12.07,0.26,12.05,283.63
+skew,10.0,100.0,100.0,13.83,0.3,14.07,320.71
