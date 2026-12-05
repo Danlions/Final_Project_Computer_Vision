@@ -40,7 +40,10 @@ def order_points(pts):
     c = pts.mean(axis=0)
     ang = np.arctan2(pts[:, 1] - c[1], pts[:, 0] - c[0])  # searah jarum jam (sumbu y ke bawah)
     pts = pts[np.argsort(ang)]
-    start = int(np.argmin(pts.sum(axis=1)))  # titik dengan x+y terkecil = top-left
+    # Normalisasi rentang x dan y mencegah rotasi 90° pada dokumen miring/lebar
+    span = np.maximum(pts.max(axis=0) - pts.min(axis=0), 1.0)
+    norm = (pts - pts.min(axis=0)) / span
+    start = int(np.argmin(norm.sum(axis=1)))  # titik dengan (x_norm + y_norm) terkecil = top-left
     return np.roll(pts, -start, axis=0).astype(np.float32)
 
 
