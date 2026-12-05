@@ -29,7 +29,7 @@ def parse_args():
     ap.add_argument("--annotations", default=str(ROOT / "dataset/annotations/corners.csv"),
                     help="CSV ground truth sudut (opsional)")
     ap.add_argument("--output", default=str(ROOT / "results"), help="folder hasil")
-    ap.add_argument("--blur", default="gaussian", choices=BLUR_METHODS)
+    ap.add_argument("--blur", default="median", choices=BLUR_METHODS)
     ap.add_argument("--ksize", type=int, default=5)
     ap.add_argument("--clahe", action="store_true", help="aktifkan CLAHE sebelum filtering")
     ap.add_argument("--strategy", default="both", choices=STRATEGIES)

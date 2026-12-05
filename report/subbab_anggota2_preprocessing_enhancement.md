@@ -114,7 +114,7 @@ Hasil kuantitatif pada `results/experiment_filter.csv` (visualisasi grafik pada 
 
 ### 3.2 Perbandingan Metode Thresholding & Penyetelan Parameter (`--exp threshold`)
 
-Hasil rata-rata pada 30 citra (`results/experiment_threshold.csv`) setelah penyetelan `C=12` ditunjukkan pada Tabel 2, sedangkan contoh panel visual tersedia pada `results/images/exp_threshold_IMG_4339.JPG.png` (`normal`), `exp_threshold_IMG_4340.JPG.png` (`skew`), `exp_threshold_IMG_4344.JPG.png` (`lowlight`), `exp_threshold_IMG_4350.JPG.png` (`normal`), dan `exp_threshold_IMG_4353.JPG.png` (`skew`).
+Hasil rata-rata pada 30 citra (`results/experiment_threshold.csv`) setelah penyetelan `C=12` ditunjukkan pada Tabel 2, sedangkan contoh panel visual tersedia pada `results/images/exp_threshold_IMG_4339.png` (`normal`), `exp_threshold_IMG_4340.png` (`skew`), `exp_threshold_IMG_4344.png` (`lowlight`), `exp_threshold_IMG_4350.png` (`normal`), dan `exp_threshold_IMG_4353.png` (`skew`).
 
 | Metode Thresholding | Rata-rata `foreground_%` | Rata-rata `sharpness` | Karakteristik Visual |
 |---|---:|---:|---|

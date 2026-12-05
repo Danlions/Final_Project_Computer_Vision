@@ -11,7 +11,7 @@ from .transform import four_point_transform
 
 @dataclass
 class ScanConfig:
-    blur: str = "gaussian"               # gaussian | median | bilateral | none
+    blur: str = "median"                 # gaussian | median | bilateral | none
     ksize: int = 5
     clahe: bool = False                  # CLAHE sebelum filtering (efeknya diuji di eksperimen lowlight)
     strategy: str = "both"               # canny | otsu | both
