@@ -13,4 +13,7 @@ def four_point_transform(img, corners):
     width, height = max(width, 2), max(height, 2)
     dst = np.array([[0, 0], [width - 1, 0], [width - 1, height - 1], [0, height - 1]], dtype=np.float32)
     M = cv2.getPerspectiveTransform(np.array([tl, tr, br, bl], dtype=np.float32), dst)
-    return cv2.warpPerspective(img, M, (width, height), flags=cv2.INTER_CUBIC), M
+    # BORDER_REPLICATE mencegah tepi hitam buatan bila sudut fallback sedikit keluar bingkai
+    warped = cv2.warpPerspective(img, M, (width, height), flags=cv2.INTER_CUBIC,
+                                 borderMode=cv2.BORDER_REPLICATE)
+    return warped, M
