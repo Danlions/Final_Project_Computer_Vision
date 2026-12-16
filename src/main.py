@@ -38,6 +38,7 @@ def parse_args():
                     help="batas corner error (%% diagonal gambar) agar dianggap berhasil, default 2.0")
     ap.add_argument("--limit", type=int, default=0, help="proses hanya N gambar pertama (0 = semua)")
     ap.add_argument("--no-figures", action="store_true", help="lewati panel matplotlib (lebih cepat)")
+    ap.add_argument("--gui", action="store_true", help="buka aplikasi GUI interaktif (src/app.py)")
     return ap.parse_args()
 
 
@@ -60,6 +61,10 @@ def summarize(df):
 
 def main():
     a = parse_args()
+    if a.gui:
+        from app import ScannerApp
+        ScannerApp().mainloop()
+        return
     cfg = ScanConfig(blur=a.blur, ksize=a.ksize, clahe=a.clahe, strategy=a.strategy, threshold=a.threshold)
     out = Path(a.output)
     paths = list_images(a.input)

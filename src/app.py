@@ -72,7 +72,8 @@ class ScannerApp(tk.Tk):
         self.var_threshold = tk.StringVar(value="adaptive_gaussian")
         self.var_C = tk.IntVar(value=12)
         self.var_show_gt = tk.BooleanVar(value=True)
-        self.var_status = tk.StringVar(value="Siap. Pilih foto dokumen untuk dipindai.")
+        self.var_auto_scan = tk.BooleanVar(value=False)
+        self.var_status = tk.StringVar(value="Siap. Pilih foto dokumen lalu klik 'Scan Dokumen'.")
 
     def _build_ui(self):
         style = ttk.Style(self)
@@ -152,10 +153,10 @@ class ScannerApp(tk.Tk):
         tk.Label(row_f, text="ksize:", font=("Segoe UI", 9), bg="#ffffff", fg="#334155").grid(row=0, column=1, sticky="w", padx=(6, 0))
         cb_blur = ttk.Combobox(row_f, textvariable=self.var_blur, values=list(BLUR_METHODS), state="readonly")
         cb_blur.grid(row=1, column=0, sticky="ew")
-        cb_blur.bind("<<ComboboxSelected>>", lambda _e: self.run_scan())
+        cb_blur.bind("<<ComboboxSelected>>", lambda _e: self._on_param_change())
         cb_k = ttk.Combobox(row_f, textvariable=self.var_ksize, values=["3", "5", "7", "9"], state="readonly", width=5)
         cb_k.grid(row=1, column=1, sticky="ew", padx=(6, 0))
-        cb_k.bind("<<ComboboxSelected>>", lambda _e: self.run_scan())
+        cb_k.bind("<<ComboboxSelected>>", lambda _e: self._on_param_change())
 
         row_t = tk.Frame(sidebar, bg="#ffffff")
         row_t.pack(fill="x", padx=10, pady=2)
@@ -165,21 +166,24 @@ class ScannerApp(tk.Tk):
         tk.Label(row_t, text="Thresholding:", font=("Segoe UI", 9), bg="#ffffff", fg="#334155").grid(row=0, column=1, sticky="w", padx=(6, 0))
         cb_st = ttk.Combobox(row_t, textvariable=self.var_strategy, values=["both", "canny", "otsu"], state="readonly", width=8)
         cb_st.grid(row=1, column=0, sticky="ew")
-        cb_st.bind("<<ComboboxSelected>>", lambda _e: self.run_scan())
+        cb_st.bind("<<ComboboxSelected>>", lambda _e: self._on_param_change())
         cb_th = ttk.Combobox(row_t, textvariable=self.var_threshold, values=list(THRESH_METHODS), state="readonly")
         cb_th.grid(row=1, column=1, sticky="ew", padx=(6, 0))
-        cb_th.bind("<<ComboboxSelected>>", lambda _e: self.run_scan())
+        cb_th.bind("<<ComboboxSelected>>", lambda _e: self._on_param_change())
 
         c_frame = tk.Frame(sidebar, bg="#ffffff")
         c_frame.pack(fill="x", padx=10, pady=2)
         tk.Label(c_frame, text="Konstanta C (Adaptive):", font=("Segoe UI", 9), bg="#ffffff", fg="#334155").pack(side="left")
-        spin_c = ttk.Spinbox(c_frame, from_=2, to=24, textvariable=self.var_C, width=5, command=self.run_scan)
+        spin_c = ttk.Spinbox(c_frame, from_=2, to=24, textvariable=self.var_C, width=5, command=self._on_param_change)
         spin_c.pack(side="right")
 
-        ttk.Checkbutton(sidebar, text="Aktifkan CLAHE (Lowlight)", variable=self.var_clahe, command=self.run_scan).pack(
+        ttk.Checkbutton(sidebar, text="Aktifkan CLAHE (Lowlight)", variable=self.var_clahe, command=self._on_param_change).pack(
             anchor="w", padx=10, pady=1
         )
-        ttk.Checkbutton(sidebar, text="Tampilkan Ground Truth (Merah)", variable=self.var_show_gt, command=self.run_scan).pack(
+        ttk.Checkbutton(sidebar, text="Tampilkan Ground Truth (Merah)", variable=self.var_show_gt, command=self._on_show_gt_change).pack(
+            anchor="w", padx=10, pady=1
+        )
+        ttk.Checkbutton(sidebar, text="Auto-scan saat ganti foto/parameter", variable=self.var_auto_scan).pack(
             anchor="w", padx=10, pady=1
         )
 
@@ -280,9 +284,50 @@ class ScannerApp(tk.Tk):
             messagebox.showerror("Gagal membaca gambar", str(exc))
             return
         self.current_path = path
+        self.last_result = None
         if hasattr(self, "cmb_sample") and path in self.dataset_paths:
             self.var_sample.set(path.name)
-        self.run_scan()
+        if self.var_auto_scan.get():
+            self.run_scan()
+        else:
+            self._show_preview_only()
+
+    def _on_param_change(self):
+        if self.current_img is None:
+            return
+        if self.var_auto_scan.get():
+            self.run_scan()
+        else:
+            self.var_status.set(f"{self.current_path.name}  |  Parameter diubah — klik 'Scan Dokumen' untuk memproses ulang.")
+
+    def _on_show_gt_change(self):
+        if self.current_img is None:
+            return
+        if self.last_result is not None:
+            self.run_scan()
+        else:
+            self._show_preview_only()
+
+    def _show_preview_only(self):
+        if self.current_img is None or self.current_path is None:
+            return
+        gt = self.annotations.get(self.current_path.name)
+        gt_corners = gt["corners"] if (gt and self.var_show_gt.get()) else None
+        vis_input = draw_prediction_vs_gt(self.current_img, None, gt_corners)
+
+        self._photo_refs.clear()
+        self._set_panel_image(self.pan_detect, vis_input, 300, 560)
+        for p in (self.pan_warped, self.pan_scan, self.pan_dbg_gray, self.pan_dbg_edge, self.pan_dbg_cmask, self.pan_dbg_omask):
+            p.config(image="", text="(Klik 'Scan Dokumen' untuk memproses)")
+
+        h, w = self.current_img.shape[:2]
+        self.lbl_metrics.config(text="\n".join([
+            f"File     : {self.current_path.name}",
+            f"Resolusi : {w}x{h}",
+            f"Kondisi  : {gt['condition'] if gt else 'custom'}",
+            "Status   : Belum dipindai",
+        ]))
+        self.var_status.set(f"{self.current_path.name} dimuat — atur parameter lalu klik 'Scan Dokumen'.")
 
     def reset_defaults(self):
         self.var_blur.set("median")
@@ -291,7 +336,7 @@ class ScannerApp(tk.Tk):
         self.var_strategy.set("both")
         self.var_threshold.set("adaptive_gaussian")
         self.var_C.set(12)
-        self.run_scan()
+        self._on_param_change()
 
     def run_scan(self):
         if self.current_img is None or self.current_path is None:

@@ -41,7 +41,7 @@ python src/main.py --input dataset/synthetic --annotations dataset/synthetic/cor
 python src/annotate.py            # klik 4 sudut; tekan c untuk ganti label kondisi (normal/skew/lowlight/clutter)
 
 # 2) Jalankan aplikasi GUI interaktif (untuk demo & uji coba per foto)
-python src/app.py
+python src/main.py --gui          # atau: python src/app.py
 
 # 3) Jalankan scanner batch pada dataset asli
 python src/main.py                # default: --blur median --ksize 5 --threshold adaptive_gaussian
