@@ -16,6 +16,7 @@ class ScanConfig:
     clahe: bool = False                  # CLAHE sebelum filtering (efeknya diuji di eksperimen lowlight)
     strategy: str = "both"               # canny | otsu | both
     threshold: str = "adaptive_gaussian"  # global | otsu | adaptive_mean | adaptive_gaussian | clahe | none
+    C: int = 12
     max_dim: int = 800
     min_area_ratio: float = 0.15
 
@@ -46,6 +47,6 @@ def scan_image(img, cfg=None):
     warped = enhanced = None
     if det.corners is not None:
         warped, _ = four_point_transform(img, det.corners)
-        enhanced = enhance(warped, cfg.threshold)
+        enhanced = enhance(warped, cfg.threshold, C=cfg.C)
     runtime_ms = (perf_counter() - t0) * 1000.0
     return ScanResult(det.corners, det.method, warped, enhanced, runtime_ms, det.debug)
