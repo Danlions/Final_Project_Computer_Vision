@@ -1,13 +1,13 @@
-# Final Project Computer Vision — P01 Automatic Document Scanner
+# Final Project Computer Vision: P01 Automatic Document Scanner
 
-Kelompok **XX** — ganti nama folder/ini sesuai nomor kelompok.
+Mata Kuliah: **Computer Vision**
 
-| Anggota | Peran utama |
-|---|---|
-| Anggota 1 — _nama_ | Data & anotasi, video demo |
-| Anggota 2 — _nama_ | Preprocessing & enhancement (filter, threshold) |
-| Anggota 3 — _nama_ | Deteksi sudut & perspective transform |
-| Anggota 4 — _nama_ | Evaluasi, `main.py`, tes, laporan & presentasi |
+| Anggota | NIM | Peran utama |
+|---|---|---|
+| **Dwiky Jerryan Koryanto Muhammad** (Ketua) | 2401401 | Integrasi, evaluasi, `main.py`, tes & laporan |
+| **Muhammad Rifa Ardhan** | 2400920 | Data & anotasi, video demo |
+| **Rafi Ahmad Habibi** | 2409956 | Preprocessing & enhancement (filter, threshold) |
+| **Adrian Satria Rahardjo** | 2404300 | Deteksi sudut & perspective transform |
 
 ## Pipeline
 
@@ -40,13 +40,16 @@ python src/main.py --input dataset/synthetic --annotations dataset/synthetic/cor
 # 1) Taruh >= 30 foto asli di dataset/raw/, lalu beri anotasi 4 sudut (GUI, jalankan di komputer lokal)
 python src/annotate.py            # klik 4 sudut; tekan c untuk ganti label kondisi (normal/skew/lowlight/clutter)
 
-# 2) Jalankan scanner pada dataset asli
-python src/main.py                # opsi: --blur median --ksize 5 --threshold adaptive_gaussian --clahe
+# 2) Jalankan aplikasi GUI interaktif (untuk demo & uji coba per foto)
+python src/app.py
 
-# 3) Eksperimen wajib
+# 3) Jalankan scanner batch pada dataset asli
+python src/main.py                # default: --blur median --ksize 5 --threshold adaptive_gaussian
+
+# 4) Eksperimen wajib
 python src/experiments.py --exp all
 
-# 4) Tes
+# 5) Tes
 pytest
 ```
 
@@ -60,7 +63,7 @@ filename,x1,y1,x2,y2,x3,y3,x4,y4,condition
 foto_01.jpg,120.0,80.5,900.0,95.0,930.5,1200.0,100.0,1180.0,normal
 ```
 Koordinat piksel pada resolusi asli. Urutan sudut tidak penting (diurutkan otomatis). `condition` bebas,
-disarankan: `normal`, `skew`, `lowlight`, `clutter` — dipakai untuk ringkasan per kondisi.
+disarankan: `normal`, `skew`, `lowlight`, `clutter`, dipakai untuk ringkasan per kondisi.
 
 ## Pemetaan ke ketentuan tugas
 
@@ -102,6 +105,5 @@ Berkas > 100 MB (mis. `demo.mp4`) ditolak GitHub: pakai Git LFS atau tautan Driv
 
 ## Catatan penting
 
-- Data sintetis hanya untuk menguji kode dan **bukan pengganti dataset asli**; hasilnya tidak boleh dilaporkan sebagai hasil eksperimen. Pada data sintetis, deteksi memang mudah (kontras tinggi).
-- Corner error kecil yang konsisten (beberapa piksel) wajar: dilasi tepi pada deteksi membuat kontur sedikit lebih besar dari sudut sebenarnya. Bahas ini di laporan.
-- Jangan menyimpulkan metode "terbaik" dari satu skenario: laporkan juga kegagalan dan alasannya (latar mirip warna kertas, dokumen terpotong, bayangan kuat), sesuai prinsip tugas.
+- Data sintetis hanya untuk menguji kode dan **bukan pengganti dataset asli**; hasilnya tidak dilaporkan sebagai hasil eksperimen. Pada data sintetis, deteksi memang mudah (kontras tinggi).
+- Corner error kecil yang konsisten (beberapa piksel) wajar: dilasi tepi pada deteksi membuat kontur sedikit lebih besar dari sudut sebenarnya.
