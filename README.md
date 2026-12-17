@@ -4,7 +4,7 @@ Mata Kuliah: **Computer Vision**
 
 | Anggota | NIM | Peran utama |
 |---|---|---|
-| **Dwiky Jerryan Koryanto Muhammad** (Ketua) | 2401401 | Integrasi, evaluasi, `main.py`, tes & laporan |
+| **Dwiky Jerryan Koryanto Muhammad** (Ketua) | 2401401 | Integrasi, evaluasi, `main.py`, pembuatan GUI aplikasi tes & laporan |
 | **Muhammad Rifa Ardhan** | 2400920 | Data & anotasi, video demo |
 | **Rafi Ahmad Habibi** | 2409956 | Preprocessing & enhancement (filter, threshold) |
 | **Adrian Satria Rahardjo** | 2404300 | Deteksi sudut & perspective transform |
@@ -15,20 +15,6 @@ Mata Kuliah: **Computer Vision**
 foto -> grayscale + filtering (Gaussian/Median) -> Canny + contour -> 4 sudut (approxPolyDP, fallback minAreaRect / Otsu)
      -> perspective transform -> thresholding (global / Otsu / adaptive) -> hasil scan
 ```
-
-## Setup di VS Code
-
-1. Buka folder ini: **File > Open Folder**. Install ekstensi yang disarankan (muncul otomatis).
-2. Buat virtual environment lalu install dependensi (terminal VS Code):
-
-   ```bash
-   python -m venv .venv
-   # Windows (PowerShell):  .venv\Scripts\Activate.ps1
-   # macOS / Linux:         source .venv/bin/activate
-   pip install -r requirements.txt
-   ```
-3. `Ctrl+Shift+P` > **Python: Select Interpreter** > pilih `.venv`.
-4. Tombol **Run and Debug** (F5) sudah menyediakan konfigurasi siap pakai (`.vscode/launch.json`).
 
 ## Cara menjalankan
 
@@ -65,45 +51,7 @@ foto_01.jpg,120.0,80.5,900.0,95.0,930.5,1200.0,100.0,1180.0,normal
 Koordinat piksel pada resolusi asli. Urutan sudut tidak penting (diurutkan otomatis). `condition` bebas,
 disarankan: `normal`, `skew`, `lowlight`, `clutter`, dipakai untuk ringkasan per kondisi.
 
-## Pemetaan ke ketentuan tugas
-
-| Ketentuan | Di mana |
-|---|---|
-| >= 30 foto, variasi latar/sudut/cahaya | `dataset/raw/` (**harus diambil sendiri**) |
-| Gaussian vs median | `experiments.py --exp filter` (bersih vs derau salt & pepper, ksize 3/5/9) |
-| Global vs adaptive threshold | `experiments.py --exp threshold` (+ panel visual dan metrik OCR bila Tesseract terpasang) |
-| Sudut miring | label `skew` di anotasi, lihat `metrics_summary.csv` |
-| Cahaya rendah | `experiments.py --exp lowlight` (gambar digelapkan bertahap, dengan/tanpa CLAHE) |
-| Corner error, success rate, runtime | `metrics.csv` / `metrics_summary.csv`; sukses = corner error <= 2% diagonal (`--tol`) |
-| Sebelum/sesudah, visualisasi corner | `results/images/panels/` |
-
-## Alur kerja Git & GitHub (4 orang)
-
-**Pemilik repo** (satu orang):
-
-```bash
-git init
-git add .
-git commit -m "Initial commit: scaffold P01"
-git branch -M main
-git remote add origin https://github.com/<username>/<nama-repo>.git
-git push -u origin main
-```
-Lalu di GitHub: **Settings > Collaborators > Add people**, tambahkan 3 anggota lain. Mereka harus menerima undangan (via email/notifikasi) sebelum bisa push.
-
-**Anggota lain:** `git clone <url>` lalu bekerja di branch masing-masing:
-
-```bash
-git checkout -b feat/<nama>-<topik>     # contoh: feat/budi-annotasi
-git add <file>; git commit -m "pesan jelas"
-git push -u origin feat/<nama>-<topik>  # lalu buka Pull Request di GitHub
-```
-
-Aturan singkat: jangan push langsung ke `main`; PR di-review minimal 1 orang; `git pull` sebelum mulai kerja;
-satu orang satu area file agar tidak bentrok. Opsional: **Settings > Branches** untuk mewajibkan review pada `main`.
-Berkas > 100 MB (mis. `demo.mp4`) ditolak GitHub: pakai Git LFS atau tautan Drive.
-
-## Catatan penting
+## Catatan
 
 - Data sintetis hanya untuk menguji kode dan **bukan pengganti dataset asli**; hasilnya tidak dilaporkan sebagai hasil eksperimen. Pada data sintetis, deteksi memang mudah (kontras tinggi).
 - Corner error kecil yang konsisten (beberapa piksel) wajar: dilasi tepi pada deteksi membuat kontur sedikit lebih besar dari sudut sebenarnya.
