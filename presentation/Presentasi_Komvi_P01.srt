@@ -1,0 +1,733 @@
+1
+00:00:00,050 --> 00:00:01,917
+Assalamualaikum
+warahmatullahi wabarakatuh.
+
+2
+00:00:01,967 --> 00:00:04,183
+Sebelumnya perkenalkan,
+saya Dwiky Jerryan Koryanto Muhammad,
+
+3
+00:00:04,183 --> 00:00:08,200
+dan beberapa teman saya, yaitu Rafi
+Ahmad Habibi, Muhammad Rifa Ardhan,
+
+4
+00:00:08,233 --> 00:00:09,767
+dan Adrian Satria Rahardjo.
+
+5
+00:00:09,800 --> 00:00:13,233
+Pada proyek mata kuliah akhir kami,
+yaitu Computer Vision,
+
+6
+00:00:13,267 --> 00:00:15,217
+yang berjudul Automatic
+Document Scanner,
+
+7
+00:00:15,250 --> 00:00:17,517
+pada proyek ini kami membangun
+aplikasi untuk memindai dokumen
+
+8
+00:00:17,517 --> 00:00:20,567
+otomatis dengan pendekatan klasik
+Computer Vision murni,
+
+9
+00:00:20,567 --> 00:00:24,383
+menggunakan Python, OpenCV, dan NumPy,
+tanpa menggunakan deep learning.
+
+10
+00:00:24,417 --> 00:00:28,267
+Proyek ini berasal dari tiga masalah
+nyata saat memotret dokumen dengan
+
+11
+00:00:28,267 --> 00:00:31,333
+kamera ponsel. Pertama,
+posisi kamera jarang tegak lurus.
+
+12
+00:00:31,367 --> 00:00:35,117
+Pada dataset uji kami, kemiringan
+dokumen mencapai 15 hingga 42 derajat,
+
+13
+00:00:35,150 --> 00:00:37,283
+sehingga bentuk halaman terdistorsi.
+
+14
+00:00:37,283 --> 00:00:40,267
+Kedua, pencahayaan sering
+tidak merata dan berbayang,
+
+15
+00:00:40,267 --> 00:00:43,833
+yang membuat metode thresholding
+global gagal total di area gelap.
+
+16
+00:00:43,883 --> 00:00:47,733
+Yang ketiga, latar belakang yang ramai
+seperti meja kayu terang atau kabel
+
+17
+00:00:47,733 --> 00:00:49,867
+sering ikut terdeteksi
+sebagai tepi kertas.
+
+18
+00:00:49,900 --> 00:00:53,467
+Oleh karena itu, kami membangun
+aplikasi desktop interaktif berbasis
+
+19
+00:00:53,467 --> 00:00:58,033
+pipeline klasik yang deterministik,
+dapat diulang, dan berjalan cepat.
+
+20
+00:00:58,067 --> 00:01:00,017
+Untuk menilai sistem secara objektif,
+
+21
+00:01:00,067 --> 00:01:03,833
+kami mengumpulkan 30 foto asli
+dari kamera ponsel beresolusi
+
+22
+00:01:03,833 --> 00:01:08,383
+2268 kali 4032 pixel,
+
+23
+00:01:08,417 --> 00:01:10,233
+yang dibagi rata menjadi tiga kondisi.
+
+24
+00:01:10,267 --> 00:01:13,850
+Sepuluh foto normal, sepuluh foto
+miring dengan kemiringan 15,9 sampai
+
+25
+00:01:13,850 --> 00:01:17,033
+41,7 derajat, di mana kasus
+terberatnya dokumen hanya menutupi
+
+26
+00:01:17,033 --> 00:01:22,033
+21,6 persen area gambar, serta sepuluh
+foto low light dengan rata-rata
+
+27
+00:01:22,033 --> 00:01:27,450
+intensitas kecerahan
+antara 50,7 sampai 108,2.
+
+28
+00:01:27,483 --> 00:01:30,617
+Ambang batas sukses ditetapkan
+maksimal dua persen dari diagonal
+
+29
+00:01:30,617 --> 00:01:32,633
+gambar, atau sekitar 92,5 pixel.
+
+30
+00:01:32,667 --> 00:01:37,733
+Pada image 4381.jpg yang
+miring 41,7 derajat,
+
+31
+00:01:37,783 --> 00:01:40,633
+sistem kami berhasil mendeteksi
+sudut dengan error hanya 11,95 pixel,
+
+32
+00:01:40,633 --> 00:01:42,817
+atau 0,26 persen diagonal.
+
+33
+00:01:42,817 --> 00:01:46,500
+Selanjutnya, arsitektur pipeline
+dan struktur kode akan dibahas.
+
+34
+00:01:46,550 --> 00:01:48,233
+Nah, sekarang kita
+masuk ke arsitektur.
+
+35
+00:01:48,233 --> 00:01:50,783
+Pipeline kami terdiri
+dari enam tahap berurutan.
+
+36
+00:01:50,783 --> 00:01:52,967
+Tahap pertama adalah
+input dan resizing.
+
+37
+00:01:53,000 --> 00:01:57,167
+Sisi terpanjang gambar diperkecil
+ke 800 pixel dengan skala 0,198 agar
+
+38
+00:01:57,167 --> 00:01:59,817
+deteksi berjalan cepat, lalu
+koordinat empat sudut yang ditemukan
+
+39
+00:01:59,817 --> 00:02:01,033
+dikembalikan ke resolusi asli.
+
+40
+00:02:01,033 --> 00:02:05,550
+Tahap kedua adalah preprocessing
+menggunakan konversi grayscale,
+
+41
+00:02:05,550 --> 00:02:08,167
+CLAHE yang hanya aktif
+di bawah intensitas 70,
+
+42
+00:02:08,167 --> 00:02:11,433
+serta filter median 5x5 untuk
+menjaga ketajaman tepi kertas.
+
+43
+00:02:11,467 --> 00:02:14,933
+Tahap ketiga adalah deteksi tepi
+dengan auto-Canny yang menghitung
+
+44
+00:02:14,933 --> 00:02:19,017
+ambang batas dari median intensitas,
+dengan batas bawah 10 dan 30,
+
+45
+00:02:19,017 --> 00:02:22,950
+ditambah fallback Otsu bila Canny
+tidak menemukan bentuk segi empat.
+
+46
+00:02:23,000 --> 00:02:26,467
+Tahap keempat mencari empat
+sudut memakai approxPolyDP,
+
+47
+00:02:26,500 --> 00:02:32,333
+dengan syarat kontur minimal 15 persen
+area gambar dan solidity minimal 0,8.
+
+48
+00:02:32,333 --> 00:02:35,900
+Tahap kelima, koreksi perspektif.
+
+49
+00:02:35,900 --> 00:02:38,717
+Tahap keenam, enhancement
+
+50
+00:02:38,750 --> 00:02:43,483
+memakai adaptive Gaussian dengan
+konstanta C sama dengan 12 untuk
+
+51
+00:02:43,483 --> 00:02:44,767
+menghapus bayangan lokal.
+
+52
+00:02:44,800 --> 00:02:48,150
+Baik, dari sisi
+struktur perangkat lunaknya,
+
+53
+00:02:48,183 --> 00:02:51,767
+kami memisahkan antarmuka pengguna
+dari algoritma inti di dalam folder
+
+54
+00:02:51,767 --> 00:02:56,750
+src. File main.py berfungsi sebagai
+entry point untuk pemrosesan batch
+
+55
+00:02:56,750 --> 00:03:00,050
+lewat CLI, sekaligus peluncur GUI-nya,
+
+56
+00:03:00,083 --> 00:03:03,550
+yang juga otomatis menghasilkan
+metrics.csv dan panel visualisasi
+
+57
+00:03:03,550 --> 00:03:06,700
+empat tahap. Sementara itu,
+seluruh logika computer vision
+
+58
+00:03:06,750 --> 00:03:09,833
+kami tempatkan secara modular
+di folder src scanner.
+
+59
+00:03:09,867 --> 00:03:14,600
+Nah, di tahap implementasi awal
+pada preprocess.py dan detect.py,
+
+60
+00:03:14,650 --> 00:03:17,600
+ada dua mekanisme kunci yang membuat
+pipeline kami tahan terhadap foto
+
+61
+00:03:17,600 --> 00:03:21,250
+redup. Pertama,
+CLAHE dibuat kondisional,
+
+62
+00:03:21,250 --> 00:03:23,767
+hanya aktif di rata-rata
+intensitas di bawah 70.
+
+63
+00:03:23,817 --> 00:03:26,400
+Tujuannya agar foto yang sudah terang
+tidak ikut diperkuat kontrasnya,
+
+64
+00:03:26,400 --> 00:03:29,767
+karena justru dapat memunculkan
+tepi menjadi gangguan.
+
+65
+00:03:29,800 --> 00:03:33,300
+Kedua, batas bawah ambang auto-Canny
+dikunci di nilai 10 dan 30,
+
+66
+00:03:33,300 --> 00:03:36,683
+agar saat foto sangat gelap, ambang
+tidak turun ke level derau sensor.
+
+67
+00:03:36,683 --> 00:03:39,517
+Selanjutnya, pada tahap transformasi,
+
+68
+00:03:39,517 --> 00:03:42,583
+di transform.py ukuran bidang hasil
+warp dihitung dari jarak sudut
+
+69
+00:03:42,583 --> 00:03:45,217
+terjauh, sehingga rasio
+asli halaman tetap terjaga.
+
+70
+00:03:45,267 --> 00:03:48,617
+Kami juga memakai border replicate
+agar tidak memunculkan piksel hitam
+
+71
+00:03:48,617 --> 00:03:51,250
+jika sudut cadangan
+sedikit keluar bingkai.
+
+72
+00:03:51,283 --> 00:03:53,067
+Setelah geometri lurus,
+
+73
+00:03:53,117 --> 00:03:55,617
+barulah enhance.py
+menerapkan adaptive Gaussian
+
+74
+00:03:55,667 --> 00:03:58,450
+dengan ukuran block otomatis
+sebesar sepertiga sisi pendek,
+
+75
+00:03:58,450 --> 00:04:00,167
+dan konstanta C sama dengan 12.
+
+76
+00:04:00,217 --> 00:04:01,633
+Urutan ini krusial.
+
+77
+00:04:01,633 --> 00:04:03,583
+Jika enhancement
+dilakukan sebelum warp,
+
+78
+00:04:03,583 --> 00:04:06,267
+bayangan akan ikut membeku di citra.
+
+79
+00:04:06,317 --> 00:04:09,683
+Oke, untuk selanjutnya, itu adalah
+bukti aplikasi GUI yang kami bangun.
+
+80
+00:04:09,717 --> 00:04:13,467
+Di sisi kiri terdapat panel kontrol
+untuk memilih foto, mengatur CLAHE,
+
+81
+00:04:13,467 --> 00:04:16,517
+Canny, strategi deteksi hingga
+konstanta C secara langsung.
+
+82
+00:04:16,567 --> 00:04:18,400
+Sementara di sisi
+kanan terdapat dua tab,
+
+83
+00:04:18,433 --> 00:04:21,933
+yaitu tab hasil utama yang menampilkan
+input, hasil warp, dan hasil scan,
+
+84
+00:04:21,967 --> 00:04:24,933
+serta tab-tab intermediate
+untuk memantau citra grayscale,
+
+85
+00:04:24,967 --> 00:04:29,917
+tepi, mask morfologi, dan mask
+Otsu cadangan secara real time.
+
+86
+00:04:29,967 --> 00:04:32,100
+Menunjukkan hasil
+evaluasi pada 30 foto HD,
+
+87
+00:04:32,150 --> 00:04:35,183
+sistem kami mencapai 100 persen
+deteksi dan 100 persen sukses di bawah
+
+88
+00:04:35,183 --> 00:04:36,417
+ambang dua persen diagonal.
+
+89
+00:04:36,467 --> 00:04:40,317
+Rata-rata corner error hanya 9,86
+pixel, atau 0,21 persen diagonal,
+
+90
+00:04:40,350 --> 00:04:45,983
+dengan median 8,98 pixel dan waktu
+proses rata-rata 197,36 milidetik per
+
+91
+00:04:45,983 --> 00:04:51,250
+foto. Jika dirinci, kondisi normal
+mencatat error 9,19 px, 11,08 px,
+
+92
+00:04:51,250 --> 00:04:53,083
+dan low light 9,30 px.
+
+93
+00:04:53,083 --> 00:04:56,117
+Jalur Canny berhasil di 29 foto,
+sementara satu foto sisanya,
+
+94
+00:04:56,150 --> 00:04:59,517
+image 4382, berhasil diselamatkan
+oleh jalur cadangan Otsu.
+
+95
+00:04:59,567 --> 00:05:01,467
+Oke. Pada eksperimen 1,
+
+96
+00:05:01,517 --> 00:05:05,683
+kami membandingkan filter Gaussian dan
+median untuk kernel size 3, 5, dan 9,
+
+97
+00:05:05,683 --> 00:05:09,367
+pada citra bersih maupun yang diberi
+derau salt dan pepper dua persen.
+
+98
+00:05:09,367 --> 00:05:13,600
+Gaussian kernel size 9 gagal pada
+satu foto hingga error melonjak 45,95
+
+99
+00:05:13,600 --> 00:05:16,050
+pixel, karena penghalusan
+berlebih menumpulkan tepi kertas.
+
+100
+00:05:16,100 --> 00:05:18,633
+Median kernel size 9
+tetap 100 persen sukses,
+
+101
+00:05:18,667 --> 00:05:21,000
+tetapi 24 persen lebih
+lambat di 250 milidetik.
+
+102
+00:05:21,000 --> 00:05:23,967
+Maka median 5x5 kami
+pilih sebagai standar,
+
+103
+00:05:23,967 --> 00:05:26,233
+karena akurasi terbaik dengan
+waktu proses yang efisien.
+
+104
+00:05:26,267 --> 00:05:28,000
+Next. Pada eksperimen 2,
+
+105
+00:05:28,000 --> 00:05:30,067
+kami membandingkan empat
+metode thresholding.
+
+106
+00:05:30,117 --> 00:05:34,000
+Pada foto low light image 434.jpg,
+
+107
+00:05:34,033 --> 00:05:37,150
+ambang global gagal total dan
+menghasilkan blok hitam pekat,
+
+108
+00:05:37,200 --> 00:05:39,300
+sedangkan Otsu masih
+menghasilkan bayangan di tepi.
+
+109
+00:05:39,300 --> 00:05:42,667
+Adaptive mean mampu menghapus
+bayangan namun sedikit berbintik.
+
+110
+00:05:42,717 --> 00:05:45,233
+Hanya adaptive Gaussian
+dengan C sama dengan 12
+
+111
+00:05:45,267 --> 00:05:48,133
+yang menghasilkan teks paling
+tajam dan latar paling bersih.
+
+112
+00:05:48,167 --> 00:05:50,817
+Selanjutnya,
+eksperimen 3 dan analisis.
+
+113
+00:05:50,850 --> 00:05:53,983
+Pada eksperimen 3, kami menguji
+ketahanan sistem saat kecerahan foto
+
+114
+00:05:53,983 --> 00:05:57,267
+diturunkan secara ekstrem,
+dari faktor 1,0 hingga 0,1.
+
+115
+00:05:57,300 --> 00:06:01,417
+Sebelum perbaikan, penggunaan CLAHE
+atau clip limit 2,0 justru menurunkan
+
+116
+00:06:01,417 --> 00:06:04,267
+success rate menjadi 76,67
+persen pada foto terang,
+
+117
+00:06:04,317 --> 00:06:09,600
+dan pada kecerahan 0,1 error sempat
+melonjak ke 1088 pixel karena ambang
+
+118
+00:06:09,600 --> 00:06:10,833
+Canny menyentuh derau sensor.
+
+119
+00:06:10,883 --> 00:06:14,667
+Setelah batas bawah Canny 10 dan 30
+serta solidity minimal 0,8 diterapkan,
+
+120
+00:06:14,717 --> 00:06:17,750
+tingkat keberhasilan kembali 100
+persen di seluruh level kecerahan,
+
+121
+00:06:17,750 --> 00:06:21,133
+dengan error stabil di kisaran
+9,75 sampai 10,06 pixel.
+
+122
+00:06:21,183 --> 00:06:22,817
+Dari uji ablasi pada 30 foto,
+
+123
+00:06:22,867 --> 00:06:26,567
+menggunakan Otsu saja hanya mencapai
+53,33 persen karena meja kayu terang
+
+124
+00:06:26,567 --> 00:06:31,383
+ikut lulus ambang. Canny saja mencapai
+96,67 persen karena gagal di image
+
+125
+00:06:31,383 --> 00:06:33,383
+4382. Dengan menggabungkan keduanya,
+
+126
+00:06:33,433 --> 00:06:37,033
+Otsu cadangan menyelamatkan foto
+tersebut dengan error 8,5 pixel,
+
+127
+00:06:37,083 --> 00:06:39,650
+sehingga akurasi mencapai 100 persen.
+
+128
+00:06:39,683 --> 00:06:44,067
+Menariknya, sisa error sekitar
+sembilan pixel pada 30 foto ternyata
+
+129
+00:06:44,067 --> 00:06:48,033
+bukan derau acak. Operasi dilasi
+3x3 satu kali menggeser kontur luar
+
+130
+00:06:48,033 --> 00:06:50,083
+sekitar 1,8 pixel pada skala 800,
+
+131
+00:06:50,117 --> 00:06:53,567
+dan ini dikembalikan ke resolusi
+asli dengan faktor skala 5,04.
+
+132
+00:06:53,567 --> 00:06:57,800
+Pergeserannya tepat 9,1 pixel, sangat
+cocok dengan median empiris kami
+
+133
+00:06:57,800 --> 00:06:59,650
+sebesar 8,98 pixel.
+
+134
+00:06:59,700 --> 00:07:01,167
+Di luar 30 foto asli,
+
+135
+00:07:01,200 --> 00:07:04,567
+kami juga sengaja membuat empat
+skenario sintetis ekstrem untuk
+
+136
+00:07:04,567 --> 00:07:06,000
+mengetahui batas ketahanannya.
+
+137
+00:07:06,033 --> 00:07:11,167
+Latar mirip kertas dengan error
+159,3 pixel, bayangan kuat 86,7 px,
+
+138
+00:07:11,200 --> 00:07:14,950
+sudut terpotong 30,2 px yang masih
+tepat di ambang batas dua persen,
+
+139
+00:07:14,950 --> 00:07:18,583
+dan clutter menempel sebesar 221,2 px.
+
+140
+00:07:18,583 --> 00:07:21,367
+Dari sini, arah pengembangan
+ke depan menjadi sangat jelas,
+
+141
+00:07:21,400 --> 00:07:25,717
+yakni menambah outline
+intersection untuk sudut terpotong,
+
+142
+00:07:25,717 --> 00:07:28,133
+dan segmentasi ringan
+untuk latar serupa kertas.
+
+143
+00:07:28,167 --> 00:07:31,200
+Sebagai kesimpulan,
+ada tiga poin utama dari proyek ini.
+
+144
+00:07:31,233 --> 00:07:34,700
+Pertama, kombinasi median 5x5,
+Canny dengan cadangan Otsu,
+
+145
+00:07:34,717 --> 00:07:36,300
+dan adaptive Gaussian
+C sama dengan 12,
+
+146
+00:07:36,300 --> 00:07:39,633
+berhasil mencapai 100 persen deteksi
+dan 100 persen sukses pada 30 foto
+
+147
+00:07:39,633 --> 00:07:42,383
+asli, dengan error
+rata-rata 9,86 pixel.
+
+148
+00:07:42,383 --> 00:07:47,083
+Kedua, perbaikan batas bawah Canny dan
+solidity terbukti memulihkan performa
+
+149
+00:07:47,083 --> 00:07:50,950
+pada kondisi ekstrem,
+dari 76,67 persen menjadi 100 persen.
+
+150
+00:07:50,950 --> 00:07:53,517
+Ketiga, batas akurasi dan sumber
+sisa error telah terhitung secara
+
+151
+00:07:53,517 --> 00:07:57,267
+matematis. Demikian pemaparan
+dari kelompok panel satu ini.
+
+152
+00:07:57,300 --> 00:07:59,533
+Setelah ini kami akan
+menampilkan video demo.
+
+153
+00:07:59,583 --> 00:08:00,100
+Terima kasih.
+
